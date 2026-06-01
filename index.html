@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winged Star Web Development</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000000;
+    --deep: #050508;
+    --cyan: #00fff7;
+    --pink: #ff00c8;
+    --yellow: #ffe600;
+    --white: #f0f0f0;
+    --dim: #888;
+    --glow-cyan: 0 0 8px #00fff7, 0 0 24px #00fff780, 0 0 48px #00fff730;
+    --glow-pink: 0 0 8px #ff00c8, 0 0 24px #ff00c880, 0 0 48px #ff00c830;
+    --glow-yellow: 0 0 8px #ffe600, 0 0 24px #ffe60080;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Share Tech Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── SPLASH SCREEN ── */
+  #splash {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    cursor: pointer;
+  }
+
+  #splash .splash-logo {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    animation: pulse-logo 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 18px #00fff7) drop-shadow(0 0 40px #ff00c8);
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #splash h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.1rem, 4vw, 2rem);
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    text-align: center;
+    background: linear-gradient(90deg, var(--cyan), var(--pink), var(--yellow), var(--cyan));
+    background-size: 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+
+  #splash .click-hint {
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    color: var(--cyan);
+    animation: blink 1s step-end infinite;
+    letter-spacing: 0.1em;
+  }
+
+  #splash .scanline-overlay {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,255,247,0.03) 2px,
+      rgba(0,255,247,0.03) 4px
+    );
+    pointer-events: none;
+  }
+
+  #splash.hidden {
+    animation: splash-out 0.6s ease forwards;
+  }
+
+  /* ── MAIN CONTENT ── */
+  #main {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    min-height: 100vh;
+  }
+
+  #main.visible { opacity: 1; }
+
+  /* ── SCANLINES ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.35) 2px,
+      rgba(0,0,0,0.35) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* ── NOISE GRAIN ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: -200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 99;
+    opacity: 0.5;
+  }
+
+  /* ── HEADER / NAV ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(0,0,0,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--cyan);
+    box-shadow: 0 1px 0 0 #00fff730, var(--glow-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 2.5rem;
+    gap: 1rem;
+  }
+
+  .header-logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .header-logo {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 6px var(--cyan));
+  }
+
+  .header-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+    line-height: 1.3;
+  }
+
+  .header-name span {
+    display: block;
+    color: var(--pink);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-shadow: var(--glow-pink);
+  }
+
+  nav {
+    display: flex;
+    gap: 1.8rem;
+    align-items: center;
+  }
+
+  nav a {
+    font-family: 'VT323', monospace;
+    font-size: 1.25rem;
+    color: var(--dim);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    transition: color 0.2s, text-shadow 0.2s;
+    position: relative;
+  }
+
+  nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0; right: 0;
+    height: 1px;
+    background: var(--cyan);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+    box-shadow: var(--glow-cyan);
+  }
+
+  nav a:hover { color: var(--cyan); text-shadow: var(--glow-cyan); }
+  nav a:hover::after { transform: scaleX(1); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 60%, #00fff710 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 20% 20%, #ff00c810 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, #ffe60010 0%, transparent 60%);
+    z-index: 0;
+  }
+
+  /* star field */
+  .stars {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+
+  .hero-logo {
+    position: relative;
+    z-index: 2;
+    width: clamp(90px, 16vw, 160px);
+    height: clamp(90px, 16vw, 160px);
+    object-fit: contain;
+    filter: drop-shadow(0 0 20px #00fff7) drop-shadow(0 0 50px #ff00c890);
+    animation: float 5s ease-in-out infinite, pulse-logo 3s ease-in-out infinite;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    position: relative;
+    z-index: 2;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.8rem, 6vw, 4.5rem);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--cyan) 0%, #fff 40%, var(--pink) 70%, var(--yellow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    margin-bottom: 0.4rem;
+  }
+
+  .hero-sub {
+    position: relative;
+    z-index: 2;
+    font-family: 'VT323', monospace;
+    font-size: clamp(1.1rem, 3vw, 2rem);
+    color: var(--pink);
+    letter-spacing: 0.25em;
+    text-shadow: var(--glow-pink);
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-tagline {
+    position: relative;
+    z-index: 2;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(0.75rem, 1.5vw, 1rem);
+    color: #aaa;
+    letter-spacing: 0.08em;
+    max-width: 560px;
+    line-height: 1.8;
+    border: 1px solid #00fff730;
+    padding: 1rem 1.5rem;
+    background: rgba(0,255,247,0.03);
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-tagline .typing::after {
+    content: '|';
+    animation: blink 1s step-end infinite;
+    color: var(--cyan);
+  }
+
+  .cta-btn {
+    position: relative;
+    z-index: 2;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--black);
+    background: var(--cyan);
+    border: none;
+    padding: 0.9rem 2.5rem;
+    cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .cta-btn:hover {
+    background: var(--pink);
+    box-shadow: var(--glow-pink);
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.5;
+  }
+
+  .scroll-indicator span {
+    font-family: 'VT323', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+  }
+
+  .scroll-arrow {
+    width: 16px;
+    height: 16px;
+    border-right: 2px solid var(--cyan);
+    border-bottom: 2px solid var(--cyan);
+    transform: rotate(45deg);
+    animation: bounce-arrow 1.5s ease-in-out infinite;
+  }
+
+  /* ── TICKER ── */
+  .ticker {
+    background: var(--cyan);
+    color: var(--black);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 0.4rem 0;
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    position: relative;
+    z-index: 5;
+  }
+
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 25s linear infinite;
+  }
+
+  /* ── SECTION COMMON ── */
+  section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'VT323', monospace;
+    font-size: 1rem;
+    letter-spacing: 0.35em;
+    color: var(--pink);
+    text-shadow: var(--glow-pink);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 2.5rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+    margin-bottom: 3rem;
+    position: relative;
+    display: inline-block;
+  }
+
+  .section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 60%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    color: #ccc;
+    line-height: 1.9;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .about-text p strong {
+    color: var(--cyan);
+    font-weight: normal;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .stat-box {
+    border: 1px solid #00fff730;
+    padding: 1.2rem;
+    text-align: center;
+    background: rgba(0,255,247,0.03);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .stat-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--cyan);
+    box-shadow: var(--glow-cyan);
+  }
+
+  .stat-box:hover {
+    border-color: var(--cyan);
+    background: rgba(0,255,247,0.07);
+  }
+
+  .stat-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--yellow);
+    text-shadow: var(--glow-yellow);
+  }
+
+  .stat-label {
+    font-family: 'VT323', monospace;
+    font-size: 0.95rem;
+    color: #888;
+    letter-spacing: 0.1em;
+    margin-top: 0.2rem;
+  }
+
+  /* ── TEAM ── */
+  #team { max-width: 1100px; margin: 0 auto; padding: 5rem 2rem; }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .member-card {
+    border: 1px solid #ffffff15;
+    background: rgba(5,5,8,0.8);
+    padding: 2rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    cursor: default;
+  }
+
+  .member-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--grad, linear-gradient(90deg, var(--cyan), var(--pink)));
+    box-shadow: 0 0 12px var(--accent, var(--cyan));
+  }
+
+  .member-card::after {
+    content: attr(data-index);
+    position: absolute;
+    bottom: 1rem; right: 1.2rem;
+    font-family: 'VT323', monospace;
+    font-size: 4rem;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+  }
+
+  .member-card:hover {
+    border-color: var(--accent, var(--cyan));
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px var(--accent-glow, rgba(0,255,247,0.15));
+  }
+
+  .member-card.card-you    { --grad: linear-gradient(90deg, #00fff7, #0080ff); --accent: #00fff7; --accent-glow: rgba(0,255,247,0.15); }
+  .member-card.card-chris  { --grad: linear-gradient(90deg, #ff00c8, #ff6b00); --accent: #ff00c8; --accent-glow: rgba(255,0,200,0.15); }
+  .member-card.card-jax    { --grad: linear-gradient(90deg, #ffe600, #00ff88); --accent: #ffe600; --accent-glow: rgba(255,230,0,0.15); }
+
+  .member-badge {
+    display: inline-block;
+    font-family: 'VT323', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: var(--black);
+    background: var(--accent, var(--cyan));
+    padding: 0.15rem 0.6rem;
+    margin-bottom: 1rem;
+    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+  }
+
+  .member-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.3rem;
+  }
+
+  .member-role {
+    font-family: 'VT323', monospace;
+    font-size: 1rem;
+    color: var(--accent, var(--cyan));
+    text-shadow: 0 0 8px var(--accent, var(--cyan));
+    letter-spacing: 0.12em;
+    margin-bottom: 1rem;
+  }
+
+  .member-desc {
+    font-size: 0.82rem;
+    color: #999;
+    line-height: 1.7;
+  }
+
+  .member-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1.2rem;
+  }
+
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent, var(--cyan));
+    border: 1px solid var(--accent, var(--cyan));
+    padding: 0.1rem 0.5rem;
+    opacity: 0.7;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── SERVICES ── */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .service-item {
+    border: 1px solid #ffffff10;
+    padding: 1.5rem 1.2rem;
+    background: rgba(5,5,8,0.6);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s, background 0.25s;
+  }
+
+  .service-item:hover {
+    border-color: var(--pink);
+    background: rgba(255,0,200,0.04);
+  }
+
+  .service-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+    display: block;
+    filter: drop-shadow(0 0 6px var(--pink));
+  }
+
+  .service-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--pink);
+    letter-spacing: 0.12em;
+    margin-bottom: 0.5rem;
+  }
+
+  .service-desc {
+    font-size: 0.78rem;
+    color: #888;
+    line-height: 1.6;
+  }
+
+  .service-num {
+    position: absolute;
+    top: 0.8rem; right: 1rem;
+    font-family: 'VT323', monospace;
+    font-size: 2.5rem;
+    color: rgba(255,255,255,0.04);
+  }
+
+  /* ── CONTACT ── */
+  .contact-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .contact-info p {
+    color: #aaa;
+    font-size: 0.85rem;
+    line-height: 1.9;
+    margin-bottom: 1.5rem;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .contact-link {
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    color: var(--cyan);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+
+  .contact-link:hover {
+    color: var(--pink);
+    text-shadow: var(--glow-pink);
+  }
+
+  .contact-link::before {
+    content: '›';
+    color: var(--pink);
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .form-field label {
+    font-family: 'VT323', monospace;
+    font-size: 0.9rem;
+    color: var(--cyan);
+    letter-spacing: 0.12em;
+  }
+
+  .form-field input,
+  .form-field textarea {
+    background: rgba(0,255,247,0.04);
+    border: 1px solid #00fff730;
+    color: var(--white);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    padding: 0.7rem 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+  }
+
+  .form-field input:focus,
+  .form-field textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: var(--glow-cyan);
+  }
+
+  .form-field textarea { min-height: 100px; }
+
+  .send-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--black);
+    background: var(--pink);
+    border: none;
+    padding: 0.85rem 2rem;
+    cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: var(--glow-pink);
+    align-self: flex-start;
+  }
+
+  .send-btn:hover {
+    background: var(--yellow);
+    box-shadow: var(--glow-yellow);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid #00fff720;
+    padding: 2rem;
+    text-align: center;
+    background: #000;
+    position: relative;
+  }
+
+  .footer-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px var(--cyan));
+    margin-bottom: 0.8rem;
+  }
+
+  .footer-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: #555;
+    margin-bottom: 0.4rem;
+  }
+
+  .footer-copy {
+    font-family: 'VT323', monospace;
+    font-size: 0.85rem;
+    color: #333;
+    letter-spacing: 0.1em;
+  }
+
+  .footer-copy span { color: var(--pink); }
+
+  /* ── MUSIC PLAYER ── */
+  #player {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(0,0,0,0.92);
+    border: 1px solid var(--cyan);
+    padding: 0.5rem 0.9rem;
+    box-shadow: var(--glow-cyan);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+
+  #player.show { opacity: 1; transform: translateY(0); }
+
+  .player-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--cyan);
+    font-size: 1.1rem;
+    padding: 0.1rem;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+
+  .player-btn:hover { color: var(--pink); text-shadow: var(--glow-pink); }
+
+  .player-label {
+    font-family: 'VT323', monospace;
+    font-size: 0.85rem;
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .player-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+  }
+
+  .bar {
+    width: 3px;
+    background: var(--cyan);
+    box-shadow: 0 0 4px var(--cyan);
+    border-radius: 1px;
+    animation: bar-anim var(--spd, 0.8s) ease-in-out infinite alternate;
+    transform-origin: bottom;
+  }
+
+  .bar:nth-child(1) { --spd: 0.7s; height: 6px; }
+  .bar:nth-child(2) { --spd: 0.5s; height: 12px; }
+  .bar:nth-child(3) { --spd: 0.9s; height: 8px; }
+  .bar:nth-child(4) { --spd: 0.6s; height: 14px; }
+  .bar:nth-child(5) { --spd: 0.8s; height: 5px; }
+
+  .player-bars.paused .bar { animation-play-state: paused; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan)40, var(--pink)40, transparent);
+    margin: 0;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  @keyframes pulse-logo {
+    0%, 100% { filter: drop-shadow(0 0 18px #00fff7) drop-shadow(0 0 40px #ff00c890); }
+    50% { filter: drop-shadow(0 0 30px #00fff7) drop-shadow(0 0 60px #ff00c8); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+
+  @keyframes splash-out {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.4); }
+  }
+
+  @keyframes bounce-arrow {
+    0%, 100% { transform: translateY(0) rotate(45deg); }
+    50% { transform: translateY(6px) rotate(45deg); }
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes bar-anim {
+    from { transform: scaleY(0.3); }
+    to { transform: scaleY(1); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.7s ease forwards; }
+  .delay-1 { animation-delay: 0.1s; opacity: 0; }
+  .delay-2 { animation-delay: 0.25s; opacity: 0; }
+  .delay-3 { animation-delay: 0.4s; opacity: 0; }
+  .delay-4 { animation-delay: 0.55s; opacity: 0; }
+
+  /* ── Y2K CORNER ORNAMENTS ── */
+  .corner-tl, .corner-tr, .corner-bl, .corner-br {
+    position: absolute;
+    width: 18px; height: 18px;
+    z-index: 2;
+  }
+  .corner-tl { top: 0; left: 0; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
+  .corner-tr { top: 0; right: 0; border-top: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+  .corner-bl { bottom: 0; left: 0; border-bottom: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
+  .corner-br { bottom: 0; right: 0; border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .about-grid, .contact-wrap { grid-template-columns: 1fr; }
+    header { padding: 0.65rem 1rem; }
+    nav { gap: 1rem; }
+    section { padding: 3rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="scanline-overlay"></div>
+  <img src="https://file.garden/ZlS6SDBYblwbIgQF/Winged%20Star.png?v=1780337633095" alt="Winged Star Logo" class="splash-logo">
+  <h1>WINGED STAR<br>WEB DEVELOPMENT</h1>
+  <p class="click-hint">[ CLICK TO ENTER ]</p>
+</div>
+
+<!-- AUDIO -->
+<audio id="bgm" src="https://file.garden/ZlS6SDBYblwbIgQF/Uzi%20Doorman%20-%20Clone%20Drone.mp3" loop></audio>
+
+<!-- MUSIC PLAYER UI -->
+<div id="player">
+  <button class="player-btn" id="playBtn" title="Play/Pause">⏸</button>
+  <div class="player-bars" id="bars">
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+  </div>
+  <span class="player-label"><span style="color:var(--white);opacity:0.9">CLONE DRONE</span> <span style="color:var(--dim);font-size:0.75rem">— THE SKYE</span></span>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-logo-wrap">
+      <img src="https://file.garden/ZlS6SDBYblwbIgQF/Winged%20Star.png?v=1780337633095" alt="Logo" class="header-logo">
+      <div class="header-name">WINGED STAR<span>WEB DEVELOPMENT</span></div>
+    </div>
+    <nav>
+      <a href="#about">ABOUT</a>
+      <a href="#team">TEAM</a>
+      <a href="#services">SERVICES</a>
+      <a href="#contact">CONTACT</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="stars" id="stars"></div>
+
+    <img src="https://file.garden/ZlS6SDBYblwbIgQF/Winged%20Star.png?v=1780337633095" alt="Winged Star" class="hero-logo fade-up delay-1">
+    <h1 class="hero-title fade-up delay-2">WINGED STAR</h1>
+    <p class="hero-sub fade-up delay-2">WEB DEVELOPMENT</p>
+    <div class="hero-tagline fade-up delay-3">
+      <span class="typing">making the web fly</span>
+    </div>
+    <a href="#team" class="cta-btn fade-up delay-4">MEET THE COLLECTIVE</a>
+
+    <div class="scroll-indicator">
+      <span>SCROLL</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker">
+    <span class="ticker-inner">
+      ✦ WINGED STAR WEB DEVELOPMENT &nbsp;&nbsp;★&nbsp;&nbsp; BUILDING THE FUTURE ONLINE &nbsp;&nbsp;★&nbsp;&nbsp; WEB DEV · DESIGN · SOCIAL · MANAGEMENT &nbsp;&nbsp;★&nbsp;&nbsp; EST. 2024 &nbsp;&nbsp;★&nbsp;&nbsp; WINGED STAR WEB DEVELOPMENT &nbsp;&nbsp;★&nbsp;&nbsp; BUILDING THE FUTURE ONLINE &nbsp;&nbsp;★&nbsp;&nbsp; WEB DEV · DESIGN · SOCIAL · MANAGEMENT &nbsp;&nbsp;★&nbsp;&nbsp; EST. 2024 &nbsp;&nbsp;★&nbsp;&nbsp;
+    </span>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <span class="section-label">// 001 — ABOUT US</span>
+    <h2 class="section-title">WHO WE ARE</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>
+          <strong>Winged Star Web Development</strong> is an independent creative collective built on friendship, craft, and a shared obsession with the web. We're three people who decided to stop waiting and start building.
+        </p>
+        <p>
+          From custom-built websites to project strategy and social media presence, we handle the full stack of bringing an idea online. Every project is personal to us, and we treat every client's vision like our own.
+        </p>
+        <p>
+          Small team. Big ideas. <strong>Serious execution.</strong>
+        </p>
+      </div>
+      <div class="about-stats">
+        <div class="stat-box">
+          <div class="stat-num">3</div>
+          <div class="stat-label">MEMBERS</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">IDEAS</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">INDIE</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">24/7</div>
+          <div class="stat-label">ONLINE</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TEAM -->
+  <section id="team">
+    <span class="section-label">// 002 — THE COLLECTIVE</span>
+    <h2 class="section-title">MEET THE TEAM</h2>
+    <div class="team-grid">
+
+      <!-- YOU -->
+      <div class="member-card card-you" data-index="01">
+        <div class="corner-tl"></div><div class="corner-tr"></div>
+        <div class="corner-bl"></div><div class="corner-br"></div>
+        <div class="member-badge">FOUNDER</div>
+        <div class="member-name">YOU</div>
+        <div class="member-role">DEVELOPER</div>
+        <p class="member-desc">
+          The one who makes things actually work. PHP specialist turning ideas into functional, polished web applications from the ground up — backend-first, always solid.
+        </p>
+        <div class="member-tags">
+          <span class="tag">PHP</span>
+          <span class="tag">HTML/CSS</span>
+          <span class="tag">JAVASCRIPT</span>
+          <span class="tag">FULL-STACK</span>
+        </div>
+      </div>
+
+      <!-- CHRISRICH4892 -->
+      <div class="member-card card-chris" data-index="02">
+        <div class="corner-tl"></div><div class="corner-tr"></div>
+        <div class="corner-bl"></div><div class="corner-br"></div>
+        <div class="member-badge">DIRECTOR</div>
+        <div class="member-name">CHRISRICH4892</div>
+        <div class="member-role">PROJECTS ADMIN · PRIMARY DIRECTOR</div>
+        <p class="member-desc">
+          The one steering the ship. Chris keeps projects on track, sets the vision for every delivery, and makes sure the whole operation runs tight and on-time.
+        </p>
+        <div class="member-tags">
+          <span class="tag">DIRECTION</span>
+          <span class="tag">MANAGEMENT</span>
+          <span class="tag">STRATEGY</span>
+          <span class="tag">PLANNING</span>
+        </div>
+      </div>
+
+      <!-- JAX235 -->
+      <div class="member-card card-jax" data-index="03">
+        <div class="corner-tl"></div><div class="corner-tr"></div>
+        <div class="corner-bl"></div><div class="corner-br"></div>
+        <div class="member-badge">ADMIN</div>
+        <div class="member-name">JAX235</div>
+        <div class="member-role">SOCIAL MEDIA MANAGER · SECONDARY ADMIN</div>
+        <p class="member-desc">
+          The voice of Winged Star online. Jax handles our presence across platforms, grows the brand, and keeps the community connected to what we're building.
+        </p>
+        <div class="member-tags">
+          <span class="tag">SOCIAL MEDIA</span>
+          <span class="tag">BRANDING</span>
+          <span class="tag">CONTENT</span>
+          <span class="tag">COMMUNITY</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <span class="section-label">// 003 — WHAT WE DO</span>
+    <h2 class="section-title">OUR SERVICES</h2>
+    <div class="services-grid">
+
+      <div class="service-item">
+        <span class="service-num">01</span>
+        <span class="service-icon">🌐</span>
+        <div class="service-name">WEB DEVELOPMENT</div>
+        <p class="service-desc">Custom-built websites from scratch. Clean code, real performance, no template nonsense.</p>
+      </div>
+
+      <div class="service-item">
+        <span class="service-num">02</span>
+        <span class="service-icon">🎨</span>
+        <div class="service-name">WEB DESIGN</div>
+        <p class="service-desc">Interfaces that look intentional. Every pixel placed with purpose and your brand in mind.</p>
+      </div>
+
+      <div class="service-item">
+        <span class="service-num">03</span>
+        <span class="service-icon">📋</span>
+        <div class="service-name">PROJECT MANAGEMENT</div>
+        <p class="service-desc">Organized, on-schedule, transparent. Your project managed end-to-end with zero headaches.</p>
+      </div>
+
+      <div class="service-item">
+        <span class="service-num">04</span>
+        <span class="service-icon">📣</span>
+        <div class="service-name">SOCIAL MEDIA</div>
+        <p class="service-desc">Building your presence where people are. Content strategy and community that actually grows.</p>
+      </div>
+
+      <div class="service-item">
+        <span class="service-num">05</span>
+        <span class="service-icon">⚙️</span>
+        <div class="service-name">MAINTENANCE</div>
+        <p class="service-desc">We stick around. Updates, fixes, and improvements long after launch day.</p>
+      </div>
+
+      <div class="service-item">
+        <span class="service-num">06</span>
+        <span class="service-icon">💡</span>
+        <div class="service-name">CONSULTING</div>
+        <p class="service-desc">Don't know where to start? We'll map it out and tell you exactly what to do next.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <span class="section-label">// 004 — GET IN TOUCH</span>
+    <h2 class="section-title">CONTACT US</h2>
+
+    <!-- volunteer notice banner -->
+    <div style="border:1px solid var(--yellow);background:rgba(255,230,0,0.05);padding:1rem 1.4rem;margin-bottom:2.5rem;display:flex;align-items:flex-start;gap:0.8rem;">
+      <span style="color:var(--yellow);font-size:1.2rem;line-height:1.4;flex-shrink:0;">⚠</span>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.15em;color:var(--yellow);text-shadow:var(--glow-yellow);margin-bottom:0.35rem;">NOT ACCEPTING PAID WORK</div>
+        <p style="font-size:0.82rem;color:#bbb;line-height:1.7;">We're currently focused on personal projects and are <strong style="color:var(--white);">not taking on paid commissions</strong>. However, if you have a cause, open-source project, or community idea you'd like help with, we're <strong style="color:var(--cyan);">happy to volunteer</strong>. Reach out and tell us about it.</p>
+      </div>
+    </div>
+
+    <div class="contact-wrap">
+      <div class="contact-info">
+        <p>
+          Got an idea you'd like our help with? We'd love to hear it. Drop us a message at the email below and we'll get back to you.
+        </p>
+        <div class="contact-links">
+          <a href="mailto:wignedstarwebdev@atomicmail.io" class="contact-link">wignedstarwebdev@atomicmail.io</a>
+        </div>
+      </div>
+      <div class="contact-form">
+        <div class="form-field">
+          <label>NAME_</label>
+          <input type="text" placeholder="your name">
+        </div>
+        <div class="form-field">
+          <label>EMAIL_</label>
+          <input type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-field">
+          <label>MESSAGE_</label>
+          <textarea placeholder="tell us about your project..."></textarea>
+        </div>
+        <button class="send-btn" onclick="const n=this.closest('.contact-form').querySelector('input[type=text]').value,e=this.closest('.contact-form').querySelector('input[type=email]').value,m=this.closest('.contact-form').querySelector('textarea').value;window.location.href='mailto:wignedstarwebdev@atomicmail.io?subject=Volunteer+Inquiry+from+'+encodeURIComponent(n)+'&body='+encodeURIComponent('Name: '+n+'\nEmail: '+e+'\n\n'+m)">SEND IT →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <img src="https://file.garden/ZlS6SDBYblwbIgQF/Winged%20Star.png?v=1780337633095" alt="Logo" class="footer-logo">
+    <div class="footer-name">WINGED STAR WEB DEVELOPMENT</div>
+    <p class="footer-copy">© 2024 WINGED STAR · BUILT WITH <span>♥</span> BY THE COLLECTIVE</p>
+  </footer>
+
+</div><!-- /main -->
+
+<script>
+  // ── STAR FIELD ──
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%;
+      left:${Math.random()*100}%;
+      --dur:${(Math.random()*4+2).toFixed(1)}s;
+      --delay:-${(Math.random()*6).toFixed(1)}s;
+      opacity:${Math.random()*0.5};
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // ── SPLASH ──
+  const splash = document.getElementById('splash');
+  const main   = document.getElementById('main');
+  const audio  = document.getElementById('bgm');
+  const player = document.getElementById('player');
+  const playBtn = document.getElementById('playBtn');
+  const bars    = document.getElementById('bars');
+
+  function enter() {
+    splash.classList.add('hidden');
+    setTimeout(() => { splash.style.display = 'none'; }, 600);
+    main.classList.add('visible');
+    audio.play().catch(() => {});
+    setTimeout(() => player.classList.add('show'), 800);
+  }
+
+  splash.addEventListener('click', enter);
+
+  // ── PLAYER ──
+  playBtn.addEventListener('click', () => {
+    if (audio.paused) {
+      audio.play();
+      playBtn.textContent = '⏸';
+      bars.classList.remove('paused');
+    } else {
+      audio.pause();
+      playBtn.textContent = '▶';
+      bars.classList.add('paused');
+    }
+  });
+
+  // ── TYPING EFFECT ──
+  const el = document.querySelector('.typing');
+  const text = el.textContent;
+  el.textContent = '';
+  let i = 0;
+  function type() {
+    if (i < text.length) {
+      el.textContent += text[i++];
+      setTimeout(type, 38);
+    }
+  }
+  setTimeout(type, 1200);
+</script>
+</body>
+</html>
